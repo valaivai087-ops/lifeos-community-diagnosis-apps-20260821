@@ -23,4 +23,87 @@ let answers=[];try{answers=JSON.parse(localStorage.getItem('safety-diagnosis')||
 document.querySelectorAll('textarea').forEach(t=>t.oninput=()=>{answers[+t.dataset.i]=t.value;[0,1,4].forEach(i=>document.getElementById('out'+i).textContent=answers[i]||['你的核心擔心會顯示在這裡','可觀察事實會顯示在這裡','','','先寫下今天可完成的一個最小行動'][i])});[0,1,4].forEach(i=>document.getElementById('out'+i).textContent=answers[i]||document.getElementById('out'+i).textContent);function saveAnswers(){localStorage.setItem('safety-diagnosis',JSON.stringify(answers));const b=document.getElementById('saveBtn');b.textContent='✓ 已儲存在此裝置';setTimeout(()=>b.textContent='儲存本次診斷 SAVE',1800)}
 const cats=['全部','關係','親子','學習','職涯','財務','健康','環境','注意力','行動','決策','存在'];function filters(){document.getElementById('filters').innerHTML=cats.map(x=>'<button class="'+(x===category?'active':'')+'" onclick="category=\''+x+'\';filters();renderCases()">'+x+'</button>').join('')}function renderCases(){const q=document.getElementById('search').value.toLowerCase();const list=rows.filter(r=>(category==='全部'||r[6]===category)&&r.join(' ').toLowerCase().includes(q));document.getElementById('cases').innerHTML=list.map((r,i)=>{const m=r[3].split('|'),a=r[5].split('|'),n=rows.indexOf(r)+1;return '<article class="case" onclick="this.classList.toggle(\'open\');this.querySelector(\'.case-detail\').classList.toggle(\'hide\')"><div class="case-main"><span><i>'+String(n).padStart(2,'0')+'</i><b>'+r[0]+'</b><small>'+r[1]+' <button onclick="event.stopPropagation();speak(\''+r[1].replace(/'/g,"\'")+'\')">▶</button></small></span><span><b>'+m[0]+'</b><small>'+m[1]+'</small></span><span><mark>'+r[4]+'</mark></span><span><b>'+a[0]+'</b><small>'+a[1]+' <button onclick="event.stopPropagation();speak(\''+a[1].replace(/'/g,"\'")+'\')">▶</button></small></span></div><div class="case-detail hide"><div><small>OLD MODEL / 舊模型</small><p>'+r[2]+'</p></div><div><small>MODEL UPDATE / 模型更新</small><p>'+m[0]+'</p><p>'+m[1]+'</p></div></div></article>'}).join('');document.getElementById('count').textContent='顯示 '+list.length+' / 50 筆'}
 document.getElementById('search').oninput=renderCases;filters();renderCases();document.getElementById('modules').innerHTML=modules.map((m,i)=>'<article><i>'+String(i+1).padStart(2,'0')+'</i><h3>'+m[0]+'</h3><h4>'+m[1]+' <button onclick="speak(\''+(m[1]+'. '+m[3]).replace(/'/g,"\'")+'\')">▶</button></h4><p>'+m[2]+'</p><p class="en">'+m[3]+'</p></article>').join('');document.getElementById('flow').innerHTML=stages.map((s,i)=>'<button onclick="speak(\''+s+'\')"><i>'+String(i+1).padStart(2,'0')+'</i>'+s+'<span>→</span></button>').join('');
-</script></body></html>
+</script>
+<!-- LifeOS 臉書圖文：每頁一篇，八段手法 -->
+<style>
+#lfbOpen{position:fixed;right:16px;bottom:16px;z-index:2147483000;font:600 16px/1 system-ui,"Microsoft JhengHei",sans-serif;min-height:48px;padding:0 20px;border:0;border-radius:24px;background:#1f5f4c;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+#lfb{position:fixed;inset:0;z-index:2147483001;display:none;background:rgba(10,20,16,.55)}
+#lfb.on{display:block}
+#lfb .lfb-box{position:absolute;inset:16px;max-width:980px;margin:auto;background:#fffdf8;color:#1d2b26;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;font:17px/1.85 system-ui,"Microsoft JhengHei",sans-serif;text-align:left}
+#lfb .lfb-head{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid #e3e6df;flex-wrap:wrap}
+#lfb .lfb-head b{font-size:17px;margin-right:auto}
+#lfb input{flex:1 1 220px;min-height:44px;padding:8px 12px;border:1px solid #cfd8d0;border-radius:8px;font:inherit;font-size:15px;background:#fff;color:#1d2b26}
+#lfb button{font:inherit;font-size:15px;min-height:44px;padding:6px 14px;border-radius:8px;border:1px solid #1f5f4c;background:#fff;color:#1f5f4c;cursor:pointer;line-height:1.3}
+#lfb button.pri{background:#1f5f4c;color:#fff}
+#lfb .lfb-main{display:grid;grid-template-columns:240px 1fr;min-height:0;flex:1}
+#lfb .lfb-list{overflow:auto;border-right:1px solid #e3e6df;padding:8px}
+#lfb .lfb-list button{display:block;width:100%;text-align:left;margin-bottom:6px;border-color:#e3e6df;color:#1d2b26;font-size:14px}
+#lfb .lfb-list button.cur{border-color:#1f5f4c;background:#e8f1ec;font-weight:600}
+#lfb .lfb-list small{display:block;color:#6a7a72;font-size:12px}
+#lfb .lfb-post{overflow:auto;padding:20px 26px 30px}
+#lfb .lfb-eye{color:#1f5f4c;font-size:13px;font-weight:700;letter-spacing:1px}
+#lfb h2{font-size:25px;line-height:1.45;margin:4px 0 2px;color:#17352b}
+#lfb .lfb-meta{color:#6a7a72;font-size:14px;margin-bottom:14px}
+#lfb .lfb-part{margin:0 0 16px}
+#lfb .lfb-part p{margin:0}
+#lfb .lfb-tag{display:inline-block;font-size:12px;color:#1f5f4c;border:1px solid #1f5f4c;border-radius:4px;padding:0 7px;line-height:1.6;margin-bottom:3px}
+#lfb .notag .lfb-tag{display:none}
+#lfb .lfb-tags{color:#1f5f4c;margin-bottom:14px}
+#lfb .lfb-act{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#lfb .lfb-st{color:#1f5f4c;font-size:14px}
+#lfb .lfb-qs{display:grid;gap:10px;margin:4px 0 16px}
+#lfb .lfb-q{background:#f3f7f1;border-left:4px solid #1f5f4c;border-radius:6px;padding:10px 14px}
+#lfb .lfb-q.act{background:#fbf5e8;border-left-color:#a86a12}
+#lfb .lfb-q small{display:block;font-size:12px;font-weight:700;color:#1f5f4c;letter-spacing:1px}
+#lfb .lfb-q.act small{color:#a86a12}
+#lfb .lfb-q b{display:block;font-size:17px;line-height:1.7}
+#lfb .lfb-q i{display:block;font-style:normal;color:#4b5a53;font-size:15px;line-height:1.6;font-family:Georgia,"Times New Roman",serif}
+@media(max-width:720px){#lfb .lfb-box{inset:0;border-radius:0}#lfb .lfb-main{grid-template-columns:1fr;grid-template-rows:auto 1fr}#lfb .lfb-list{display:flex;gap:6px;overflow-x:auto;border-right:0;border-bottom:1px solid #e3e6df}#lfb .lfb-list button{flex:0 0 auto;width:auto;margin:0}#lfb .lfb-post{padding:16px}}
+</style>
+<button id="lfbOpen" type="button" aria-haspopup="dialog">臉書圖文</button>
+<div id="lfb" role="dialog" aria-modal="true" aria-label="每頁臉書圖文">
+<div class="lfb-box">
+<div class="lfb-head"><b>每頁臉書圖文｜安全感問題診斷</b><input type="search" id="lfbQ" placeholder="搜尋圖文…" aria-label="搜尋圖文"><button type="button" id="lfbClose">關閉</button></div>
+<div class="lfb-main"><nav class="lfb-list" id="lfbList" aria-label="頁面"></nav><article class="lfb-post" id="lfbPost"></article></div>
+</div></div>
+<script>
+(function(){
+var TAG=['情境衝突','反問句','哲學命題','對比句','排比句','認知翻轉','層層遞進','詩性收束'];
+var P=[{"page": "開始診斷｜把模糊的不安變成下一步", "t": "你怕的不是那件事，是那團說不出名字的霧", "tags": "#安全感 #焦慮 #把不安說清楚 #LifeOS", "s": ["凌晨三點，她又醒了。沒有發生什麼事，工作還在，家人也平安，可是心裡就是有一團東西壓著，像是有什麼壞事即將發生。她拿起手機，搜尋「心悸」「裁員潮」「房貸升息」，越看越清醒。天亮時，她頂著黑眼圈去上班，同事問她怎麼了，她想了很久，只說得出一句：「我也不知道，就是很不安。」", "如果什麼事都還沒發生，為什麼我們已經這麼害怕？如果把所有可能的危險都想過一遍就會安心，為什麼想得越多，反而越睡不著？我們究竟是在保護自己，還是被一團連名字都沒有的霧，困在原地不敢動？", "安全感，不是確定不會出事。世界本來就會變，沒有人能保證明天。真正成熟的安全感，是在世界改變之後，你仍然有能力辨識風險、建立資源、採取行動，並且更新自己。安全感不是零風險，而是資源、能力、支持、恢復與更新，一起撐住你的感覺。", "模糊的不安說：「好像有什麼不對。」清楚的診斷說：「我怕的是這一件事。」一個在腦中無限播放最壞的劇本，一個把劇本寫在紙上；一個把想像當成事實，一個分清楚什麼已經發生、什麼還沒有；一個越想越慌，一個越寫越定。", "問自己：我現在真正害怕的是什麼？真正發生、看得見的事實有哪些？如果它真的發生了，我手上有哪些資源？我真正缺少的，是哪一種安全的資源或能力？今天，我能完成的一個最小行動是什麼？五個問題，像五盞燈，一盞一盞照進那團霧裡。", "我們以為不安是要被消滅的敵人，其實不安常常是一個還沒被翻譯的訊號。它在告訴你：有一個地方，你覺得自己還沒有準備好。最深的翻轉是：當你把不安說清楚，它就從一個怪獸，變成了一張待辦清單；而清單上的事，是可以一件一件處理的。", "今晚如果又醒了，別急著搜尋最壞的消息，拿一張紙，寫下那五個問題的答案。第一次，你可能只寫得出「我很怕」；第二次，你開始分得出事實與想像；第三次，你找到了一個今天就能做的小動作；慢慢地，你發現霧還會來，但你已經知道，怎麼在霧裡找到下一步的路。若不安持續影響睡眠與生活，也請找專業的人一起陪你。", "霧最可怕的地方，是它讓你以為前面什麼都沒有。可是你只要往前走一步，就會看見腳下的路；再走一步，又看見一點點。願你不必等霧散了才出發；願你在每一個不安的夜裡，都能替自己點亮一盞小燈；願你慢慢相信，就算世界會變，你也能夠，好好地站穩。"], "q": [["霧還會來，但你已經知道怎麼在霧裡找到下一步。", "The fog may return, but you now know how to find the next step within it."], ["把不安寫成五個問題的答案，它就變成一張可以處理的清單。", "Answer five questions about your worry, and it becomes a list you can handle."]]}, {"page": "50 個生活問題", "t": "你以為自己是太膽小，其實你只是還沒找到那個最值得先改的地方", "tags": "#怕失敗 #怕犯錯 #生活問題診斷 #LifeOS", "s": ["他想換工作想了三年。每次打開求職網站，就想到：萬一新公司更糟怎麼辦？萬一面試被刷掉怎麼辦？萬一辭職之後收入斷了怎麼辦？他把履歷改了二十遍，從來沒有寄出去過一封。朋友勸他：「你就試試看嘛。」他苦笑：「你不懂，我就是很怕失敗。」他不知道的是，他怕的從來不是失敗本身，而是心裡那句「失敗就完了」。", "如果怕失敗的人都不去嘗試，為什麼他們的人生，反而充滿了另一種更大的失敗：什麼都沒有發生？如果犯錯代表我們不好，為什麼每個人都在犯錯，卻只有一部分的人，因此停下了腳步？我們害怕的，究竟是事情，還是我們替那件事所下的定義？", "每一個讓人卡住的生活問題，背後都藏著一個舊的想法：失敗就完了、犯錯代表我不好、被拒絕代表我沒價值、改變一定會更糟。安全感的問題，很少是外在世界真的沒有出路，而是我們用來解讀世界的那張地圖，畫得太小了。換一張更清楚的地圖，路就會出現。", "舊的想法說：「失敗就完了。」新的想法說：「失敗是一個可以處理的結果。」舊的想法說：「錯了代表我不好。」新的想法說：「錯誤提供了修正的資料。」舊的想法讓人只能逃，新的想法讓人可以試；舊的想法替你判刑，新的想法替你開路。", "在關係裡，怕被拋棄；在親子裡，怕孩子落後；在學習上，怕自己不夠聰明；在職涯上，怕走錯一步；在財務上，怕某一天突然一無所有；在健康上，怕身體出狀況；在人生裡，怕自己的存在沒有意義。五十個問題，五十種害怕，每一種，都值得被溫柔地拆開來看。", "我們以為要先不害怕，才敢去做；其實是先做一次小小的測試，害怕才會變小。不是替自己貼上「膽小」的標籤，而是找到那個最值得先改的節點。最深的翻轉是：你不需要一次解決全部的不安，你只需要找到那一顆，一鬆開，其他就跟著鬆動的螺絲。", "今天，從五十個問題裡挑一個最像你的，做一個最小的測試：怕被拒絕，就先提出一個小小的請求；怕失敗，就先做一個不會傷筋動骨的版本；怕犯錯，就把這次的錯記下來，看看它提供了什麼資料。第一次，你會心跳得很快；第三次，你發現結果沒有想像中可怕；第十次，那個問題不再是牆，而是一扇你已經推開過很多次的門。", "鳥第一次離開樹枝的時候，也不知道風會不會接住牠；牠只是張開翅膀，然後發現，原來天空一直在那裡。願你不必等到完全不怕才起飛；願你在每一次小小的嘗試裡，都更認識自己的翅膀；願你有一天回頭看，會感謝那個雖然害怕、卻仍然往前一步的自己。"], "q": [["你不需要等到完全不怕，才敢起飛。", "You don't need to be fearless to take flight."], ["今天做一個最小的測試，看看結果是不是和你怕的一樣。", "Run one small test today and see if the result matches your fear."]]}, {"page": "20 大知識模組", "t": "安全感不是靠一面牆，而是靠八根柱子", "tags": "#安全感來源 #資源與能力 #支持系統 #LifeOS", "s": ["她以為只要存款夠多，就會安心。於是她拚命工作，存下了一筆讓朋友羨慕的錢。可是那一年，她生了一場病，躺在病床上才發現，她沒有一個可以在半夜打電話的人，也很久沒有好好照顧自己的身體了。存摺上的數字沒有變少，她卻第一次感到這麼脆弱。原來她蓋了一面很高的牆，卻忘了房子還需要地基和柱子。", "如果錢就是安全感，為什麼有錢人也會失眠？如果找到一個可靠的人就安全了，為什麼人越依賴某一個人，越害怕失去他？我們一直把安全感押在一個地方，可是，萬一那一個地方鬆動了，我們還剩下什麼？", "安全不是世界不變，而是你的系統仍然能夠調節。安全感至少有八個來源：身體、財務、關係、環境、能力、認知、心理與存在。每一根柱子都承擔一部分重量，當其中一根暫時鬆了，其他的還能撐住你。真正穩定的安全感，從來不是靠一根很粗的柱子，而是靠很多根，平均地分擔。", "單一來源的安全感說：「只要有這個，我就沒事。」多元來源的安全感說：「就算少了這個，我還有別的。」一個把所有雞蛋放在同一個籃子，一個懂得分散與準備；一個在失去時全面崩潰，一個在失去時還能慢慢恢復；一個追求永遠不出事，一個追求出事之後還站得起來。", "照顧身體，讓它有力氣面對變化；整理財務，讓自己有一點緩衝；經營關係，讓困難的時候有人可以求助；安排環境，讓生活有一個可以休息的角落；累積能力，讓自己在變動中還有選擇；更新認知，讓自己看得更清楚；調養心理，讓情緒有地方安放；找到意義，讓自己知道為了什麼而撐下去。", "我們以為安全感是一種感覺，要等它來才算數；其實安全感更像一棟需要慢慢蓋起來的房子。最深的翻轉是：你不必等到感覺安全了才開始生活，而是在生活裡一根一根地立起柱子，有一天你會發現，那種安心的感覺，早就悄悄住進來了。", "這週，替八根柱子各打一個分數，找出最弱的那一根，只做一件事去補它：如果是關係，就和一位朋友約一次見面；如果是財務，就記一週的帳；如果是身體，就連續五天早點睡；如果是能力，就學一個新的小技能。一個月後，那根柱子會粗一點；半年後，你發現自己不再那麼容易被一件事擊倒；一年後，你成為那個在風雨裡，也能替別人撐傘的人。", "老房子之所以能經歷一百年的颱風，不是因為它的牆特別厚，而是因為它的柱子立得深、站得多。願你不再只靠一面牆保護自己；願你為自己的生命，慢慢立起每一根柱子；願你在下一場風雨來臨時，可以安心地說：我準備好了，也沒關係。"], "q": [["真正的安全感，不是靠一面牆，而是靠很多根柱子。", "Real security isn't one wall; it's many pillars."], ["這週找出最弱的那根柱子，只做一件事去補它。", "Find your weakest pillar this week and do one thing to strengthen it."]]}, {"page": "從不確定到自由｜更新節點", "t": "最低階的安全感是希望世界不變，最高階的安全感是你能更新自己", "tags": "#不確定 #更新自己 #自由 #LifeOS", "s": ["那一年，他工作了十五年的公司宣布裁撤他所在的部門。他回到家，坐在車裡不敢下車，覺得世界塌了。他做了一份最熟悉的工作十五年，以為只要夠認真，就會一直安全。可是世界沒有問過他的意見。那個晚上他一直在想：我到底做錯了什麼？後來他才明白，他沒有做錯什麼，他只是把安全感，交給了一個本來就會改變的東西。", "如果安全感來自世界保持不變，那在一個每天都在變的世界裡，我們還有可能安心嗎？如果我們最想要的是確定，為什麼越追求確定的人，越害怕明天？我們是要繼續祈禱世界不要變，還是要學會，在世界變的時候，自己也能跟著變？", "最低階的安全感，是希望世界永遠不要改變；最高階的安全感，是世界改變之後，你仍然有能力更新自己。不確定不是敵人，它是生命的本來面目。真正的自由，不是活在一個不會出事的世界，而是知道無論發生什麼事，你都還有辦法重新調整，重新出發。", "依賴不變的人說：「千萬不要改變。」能夠更新的人說：「變了，我就再學一次。」一個把全部的安全押在環境上，一個把一部分的安全放在自己身上；一個在變動中只看見失去，一個在變動中也看見新的可能；一個想抓住過去，一個願意走向未來。", "每次只處理下一個節點：先承認變化已經發生，再看清自己還擁有什麼，然後找出最需要補上的那一塊，接著做一個小小的嘗試，最後根據結果調整方向。一個節點、一個節點地走，不確定就不再是一片看不見底的深淵，而是一條可以一步一步走過去的路。", "我們以為自由是什麼都不必擔心，其實自由是擔心了，也還能行動。最深的翻轉是：讓我們不安的，從來不只是世界的變化，而是我們以為自己沒有能力應對變化。當你一次又一次證明自己能夠更新，你就不再需要世界保證什麼，因為你已經成為了自己的保證。", "下一次遇到改變，先別急著問「為什麼是我」，試著問「下一個節點是什麼」。第一次，你也許只能做到接受它發生了；第二次，你開始盤點自己的資源；第三次，你主動學了一樣新東西；幾年後，當又一個改變來臨時，你會發現自己沒有那麼慌了，甚至有一點好奇：這一次，我又會長出什麼新的能力？", "河流從來不害怕改變方向，遇到山就繞過去，遇到谷就填滿它，它知道自己最終會流向大海。願你也像一條河，不必因為前方的彎道就停下來；願你在每一次的不確定裡，都能找到下一個節點；願你終有一天明白：真正的安全，就是你自由地，一直在流動。"], "q": [["最高階的安全感，是世界改變之後，你仍然能更新自己。", "The highest security is being able to renew yourself after the world changes."], ["遇到改變時，別問「為什麼是我」，問「下一個節點是什麼」。", "When change comes, don't ask \"why me?\"; ask \"what's the next step?\""]]}];
+var cur=0,hide=false;
+function g(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var QL=[['心靈雞湯｜Soul Soup',''],['激勵｜Motivation','act']];
+function qtext(p){return p.q?'\n\n'+p.q.map(function(x,k){return '【'+QL[k][0]+'】\n'+x[0]+'\n'+x[1]}).join('\n\n'):''}
+function qhtml(p){return p.q?'<div class="lfb-qs">'+p.q.map(function(x,k){return '<div class="lfb-q '+QL[k][1]+'"><small>'+QL[k][0]+'</small><b>'+esc(x[0])+'</b><i lang="en">'+esc(x[1])+'</i></div>'}).join('')+'</div>':''}
+function text(p){return '【'+p.t+'】\n\n'+p.s.join('\n\n')+qtext(p)+'\n\n'+p.tags}
+function list(){
+  var q=g('lfbQ').value.trim().toLowerCase();
+  g('lfbList').innerHTML=P.map(function(p,i){
+    if(q&&(p.page+' '+text(p)).toLowerCase().indexOf(q)<0)return '';
+    return '<button type="button" data-i="'+i+'" class="'+(i===cur?'cur':'')+'"><small>第 '+(i+1)+' 頁｜'+esc(p.page)+'</small>'+esc(p.t)+'</button>';
+  }).join('')||'<p style="padding:8px;font-size:14px">沒有符合的圖文</p>';
+}
+function show(i){
+  cur=i;var p=P[i];
+  g('lfbPost').innerHTML='<div class="lfb-eye">第 '+(i+1)+' / '+P.length+' 頁｜'+esc(p.page)+'</div><h2>'+esc(p.t)+'</h2><div class="lfb-meta">約 '+p.s.join('').replace(/\s/g,'').length+' 字 · 八種手法 · 文中情境為示例</div><div id="lfbBody" class="'+(hide?'notag':'')+'">'+p.s.map(function(x,k){return '<div class="lfb-part"><span class="lfb-tag">'+TAG[k]+'</span><p>'+esc(x)+'</p></div>'}).join('')+'</div>'+qhtml(p)+'<div class="lfb-tags">'+esc(p.tags)+'</div><div class="lfb-act"><button type="button" class="pri" id="lfbCopy">複製貼文</button><button type="button" id="lfbHide">'+(hide?'顯示':'隱藏')+'手法標籤</button><span class="lfb-st" id="lfbSt" role="status"></span></div>';
+  g('lfbPost').scrollTop=0;list();
+}
+function copy(){
+  var t=text(P[cur]),st=g('lfbSt');
+  function fall(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();st.textContent=ok?'已複製，可直接貼到臉書。':'無法自動複製，請手動選取內文。'}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){st.textContent='已複製，可直接貼到臉書。'},fall)}else fall();
+}
+g('lfbOpen').onclick=function(){g('lfb').classList.add('on');show(cur);g('lfbQ').focus()};
+g('lfbClose').onclick=function(){g('lfb').classList.remove('on');g('lfbOpen').focus()};
+g('lfb').addEventListener('click',function(e){
+  if(e.target===g('lfb'))g('lfbClose').onclick();
+  var b=e.target.closest&&e.target.closest('[data-i]');if(b)show(+b.getAttribute('data-i'));
+  if(e.target.id==='lfbCopy')copy();
+  if(e.target.id==='lfbHide'){hide=!hide;show(cur)}
+});
+g('lfbQ').addEventListener('input',list);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&g('lfb').classList.contains('on'))g('lfbClose').onclick()});
+})();
+</script>
+</body></html>

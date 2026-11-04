@@ -892,5 +892,88 @@
             initFormula();
         });
     </script>
+
+<!-- LifeOS 臉書圖文：每頁一篇，八段手法 -->
+<style>
+#lfbOpen{position:fixed;right:16px;bottom:16px;z-index:2147483000;font:600 16px/1 system-ui,"Microsoft JhengHei",sans-serif;min-height:48px;padding:0 20px;border:0;border-radius:24px;background:#1f5f4c;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+#lfb{position:fixed;inset:0;z-index:2147483001;display:none;background:rgba(10,20,16,.55)}
+#lfb.on{display:block}
+#lfb .lfb-box{position:absolute;inset:16px;max-width:980px;margin:auto;background:#fffdf8;color:#1d2b26;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;font:17px/1.85 system-ui,"Microsoft JhengHei",sans-serif;text-align:left}
+#lfb .lfb-head{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid #e3e6df;flex-wrap:wrap}
+#lfb .lfb-head b{font-size:17px;margin-right:auto}
+#lfb input{flex:1 1 220px;min-height:44px;padding:8px 12px;border:1px solid #cfd8d0;border-radius:8px;font:inherit;font-size:15px;background:#fff;color:#1d2b26}
+#lfb button{font:inherit;font-size:15px;min-height:44px;padding:6px 14px;border-radius:8px;border:1px solid #1f5f4c;background:#fff;color:#1f5f4c;cursor:pointer;line-height:1.3}
+#lfb button.pri{background:#1f5f4c;color:#fff}
+#lfb .lfb-main{display:grid;grid-template-columns:240px 1fr;min-height:0;flex:1}
+#lfb .lfb-list{overflow:auto;border-right:1px solid #e3e6df;padding:8px}
+#lfb .lfb-list button{display:block;width:100%;text-align:left;margin-bottom:6px;border-color:#e3e6df;color:#1d2b26;font-size:14px}
+#lfb .lfb-list button.cur{border-color:#1f5f4c;background:#e8f1ec;font-weight:600}
+#lfb .lfb-list small{display:block;color:#6a7a72;font-size:12px}
+#lfb .lfb-post{overflow:auto;padding:20px 26px 30px}
+#lfb .lfb-eye{color:#1f5f4c;font-size:13px;font-weight:700;letter-spacing:1px}
+#lfb h2{font-size:25px;line-height:1.45;margin:4px 0 2px;color:#17352b}
+#lfb .lfb-meta{color:#6a7a72;font-size:14px;margin-bottom:14px}
+#lfb .lfb-part{margin:0 0 16px}
+#lfb .lfb-part p{margin:0}
+#lfb .lfb-tag{display:inline-block;font-size:12px;color:#1f5f4c;border:1px solid #1f5f4c;border-radius:4px;padding:0 7px;line-height:1.6;margin-bottom:3px}
+#lfb .notag .lfb-tag{display:none}
+#lfb .lfb-tags{color:#1f5f4c;margin-bottom:14px}
+#lfb .lfb-act{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#lfb .lfb-st{color:#1f5f4c;font-size:14px}
+#lfb .lfb-qs{display:grid;gap:10px;margin:4px 0 16px}
+#lfb .lfb-q{background:#f3f7f1;border-left:4px solid #1f5f4c;border-radius:6px;padding:10px 14px}
+#lfb .lfb-q.act{background:#fbf5e8;border-left-color:#a86a12}
+#lfb .lfb-q small{display:block;font-size:12px;font-weight:700;color:#1f5f4c;letter-spacing:1px}
+#lfb .lfb-q.act small{color:#a86a12}
+#lfb .lfb-q b{display:block;font-size:17px;line-height:1.7}
+#lfb .lfb-q i{display:block;font-style:normal;color:#4b5a53;font-size:15px;line-height:1.6;font-family:Georgia,"Times New Roman",serif}
+@media(max-width:720px){#lfb .lfb-box{inset:0;border-radius:0}#lfb .lfb-main{grid-template-columns:1fr;grid-template-rows:auto 1fr}#lfb .lfb-list{display:flex;gap:6px;overflow-x:auto;border-right:0;border-bottom:1px solid #e3e6df}#lfb .lfb-list button{flex:0 0 auto;width:auto;margin:0}#lfb .lfb-post{padding:16px}}
+</style>
+<button id="lfbOpen" type="button" aria-haspopup="dialog">臉書圖文</button>
+<div id="lfb" role="dialog" aria-modal="true" aria-label="每頁臉書圖文">
+<div class="lfb-box">
+<div class="lfb-head"><b>每頁臉書圖文｜幸福問題診斷</b><input type="search" id="lfbQ" placeholder="搜尋圖文…" aria-label="搜尋圖文"><button type="button" id="lfbClose">關閉</button></div>
+<div class="lfb-main"><nav class="lfb-list" id="lfbList" aria-label="頁面"></nav><article class="lfb-post" id="lfbPost"></article></div>
+</div></div>
+<script>
+(function(){
+var TAG=['情境衝突','反問句','哲學命題','對比句','排比句','認知翻轉','層層遞進','詩性收束'];
+var P=[{"page": "50 項幸福診斷", "t": "你什麼都有了，為什麼還是不快樂？", "tags": "#幸福診斷 #快樂適應 #不必再等以後 #LifeOS", "s": ["她終於買下那間看得見河的房子。搬進去的第一個月，每天早上拉開窗簾，她都覺得自己好幸運；第三個月，她開始注意到隔壁的房子比較大；半年後，河景成了背景，她每天看的是手機裡別人的旅行、別人的升遷、別人的完美家庭。某個週日的下午，她坐在那扇曾經讓她流淚的窗前，突然很困惑：我明明什麼都有了，為什麼心裡還是空空的？", "如果得到想要的東西就會幸福，為什麼幸福總是撐不過幾個月？如果我們只是還不夠多，為什麼賺得更多、擁有更多的人，焦慮也一點都沒有少？我們追的究竟是幸福，還是一個每次走近，就又往前挪一步的地平線？", "人很快就會習慣好事，這叫快樂適應；欲望的目標也會不斷往上移，得到之後又想要更多。這不是你不知足，而是大腦本來就是這樣設計的：它擅長追逐，卻不擅長停留。所以幸福不能只靠「得到」來維持，它需要一套能持續生成的系統，而不是一次又一次的補貨。", "追求快樂的人問：「我還缺什麼？」建立幸福的人問：「我已經擁有的，有沒有被我真正活過？」一個把幸福延後到未來，一個把幸福安放在今天；一個看別人的高光時刻，一個看自己的真實生活；一個用忙碌取代意義，一個讓休息不再有罪惡感。", "明明很好卻不快樂，可能是好事太快被習慣；一直覺得不夠，可能是目標不停上移；很容易羨慕別人，可能是只看見別人的高光；達成目標仍空虛，可能是把幸福和成就綁在一起；一停下來就慌，可能是我們還沒有學會，如何和自己好好相處。", "我們以為幸福是一種感覺，所以拚命追那種感覺；其實幸福更像一種能力，一種讓好事被看見、讓壞事被消化、讓日子有意義的能力。最深的翻轉是：問題不在你擁有得太少，而在你的心太少有機會停下來，真正碰觸你已經擁有的東西。", "今天，找出一個最像你的現象，只做一個最小的干預：如果你總是延後快樂，今天就替自己安排一件小小的開心；如果你停不下手機，今晚就讓它離床一公尺；如果你休息會愧疚，就允許自己發呆十分鐘。一週後，你會發現生活沒有變，但你的感覺變了；一個月後，你開始知道自己的幸福長什麼樣子；一年後，你不再追著地平線跑，而是在路上，慢慢地看風景。", "窗外的河每天都在流，它從來沒有因為你習慣了它，就變得不美。願你偶爾停下來，重新看一次那扇窗；願你不必再等到「以後」才允許自己幸福；願你在平凡的某一個下午，忽然發現，原來你一直都被好好地祝福著。"], "q": [["你早就擁有了很多，只是太少停下來好好看它。", "You already have so much; you just rarely stop to truly see it."], ["今天替自己安排一件小小的開心，不必等以後。", "Plan one small joy for yourself today; don't wait for someday."]]}, {"page": "幸福的結構層｜五大系統", "t": "幸福不是一種心情，而是五個系統一起運轉的結果", "tags": "#五大系統 #身心健康 #關係 #意義感 #LifeOS", "s": ["他試過很多讓自己快樂的方法：報名心靈課，背正向語錄，每天寫感恩日記。剛開始都有效，可是不到兩週，那份低落又回來了。後來醫生問他：「你最近一天睡幾個小時？上一次和朋友吃飯是什麼時候？」他想了想，答案是五個小時，和半年前。他忽然明白，自己一直想用一顆藥解決一整台機器的問題。", "如果幸福只是想法的問題，為什麼睡不好的時候，再多正向思考都沒用？如果有錢有成就就夠了，為什麼一個人沒有可以說心事的人，日子還是那麼灰？我們修了心，卻忘了身體；顧了工作，卻荒廢了關係。我們真的看懂，幸福是由什麼組成的嗎？", "幸福有它的結構，至少由五個系統撐起來：身體系統，是睡眠、能量、運動與恢復；認知系統，是你怎麼解讀發生的事；情緒系統，是辨識、容納、調節與恢復；關係系統，是有人可以分享、求助與理解；意義系統，是知道什麼重要，並且能夠選擇與行動。少了一根柱子，整座房子都會傾斜。", "單點思維說：「只要我想開一點，就會好了。」系統思維說：「我先看看是哪一根柱子鬆了。」一個把低落都怪在自己的心態，一個願意檢查睡眠、飲食與作息；一個以為朋友越多越好，一個知道高品質的關係比大量的弱連結更珍貴；一個只追求感覺好，一個追求整個生命都在運轉。", "照顧你的身體，因為它是幸福最底層的硬體；整理你的解讀，因為很多痛苦不是事件本身，而是事件進入舊想法後產生的預測；接納你的情緒，因為它們是訊號，不是敵人；經營你的關係，因為人需要被理解，也需要去愛；找回你的選擇，因為能讓今天比昨天多一點可能，就是意義。", "我們以為不快樂代表自己哪裡有問題，其實不快樂常常只是某個系統在發出警訊。它不是一張成績單，而是一盞儀表板上的燈。最深的翻轉是：你不必責怪自己為什麼不夠開心，你只需要像一位溫柔的技師，一個系統一個系統地檢查，找到那個最需要被照顧的地方。", "這週，替五個系統各打一個分數，從一到十。先挑分數最低的那一個，只做一件小事：如果是身體，就提早三十分鐘睡；如果是關係，就約一個朋友吃飯；如果是意義，就做一件讓你覺得「這很重要」的事。第一週，你會感覺到一點點鬆動；一個月後，低分的系統慢慢往上爬；半年後，你不再靠一時的激勵撐著，而是被一整套健康的生活穩穩地托住。", "一棵樹之所以能撐過風雨，不是因為某一根枝條特別強壯，而是因為根、幹、枝、葉都在一起運作。願你不再只修補一片落葉；願你回頭照顧那些被忽略的根；願你的幸福，不再是一陣來了又走的風，而是一棵慢慢長大、能替自己遮陰的樹。"], "q": [["幸福不是一種心情，而是五個系統一起運轉的結果。", "Happiness isn't a mood; it's what happens when five systems work together."], ["先找出分數最低的那個系統，只做一件小事照顧它。", "Find your lowest-scoring system and do one small thing to care for it."]]}, {"page": "幸福最大的 Prediction Error（12 個）", "t": "「等我……就會幸福」，可能是你這輩子最昂貴的一句話", "tags": "#幸福的誤解 #預測誤差 #更新信念 #LifeOS", "s": ["他從二十五歲就告訴自己：等我買房就輕鬆了。買了房，他說：等孩子長大就輕鬆了。孩子長大了，他說：等退休就自由了。六十五歲那年，他真的退休了，卻發現自己每天坐在客廳，不知道要做什麼。他沒有興趣，沒有朋友，身體也沒有力氣去旅行。他等了一輩子的那個「以後」，終於來了，卻空無一物。", "如果有錢就會幸福，為什麼那麼多富有的人過得不快樂？如果結婚就會幸福，為什麼有人在婚姻裡比單身時更孤單？如果孩子成功我就幸福，那萬一孩子選了一條我不懂的路，我的幸福是不是也跟著被他帶走了？我們一直在預測幸福會在哪裡出現，可是，我們預測準過嗎？", "很多不幸福，不是因為命運不好，而是因為我們對幸福的預測錯了。錢能降低很多現實壓力，但不是幸福的全部；關係的品質比關係的形式重要；把幸福綁在別人的結果上，就把自己的方向盤交了出去；成熟也不是禁止痛苦，而是提高處理痛苦與恢復的能力。修正預測，就是修正人生的導航。", "舊的預測說：「選錯一次，人生就毀了。」更新後說：「很多選擇都能透過回饋持續修正。」舊的預測說：「別人喜歡我，我才有價值。」更新後說：「別人的評價是回饋，不是我的本質。」舊的預測說：「我的過去決定我的未來。」更新後說：「過去是資料，不是判決。」", "「有錢就會幸福」「結婚就會幸福」「成功之後就能休息」「等退休就自由」「正向思考就不會痛苦」「幸福的人不會難過」「我的個性就是這樣」「幸福就是沒有問題」……每一句聽起來都那麼合理，每一句都曾經讓某個人，把今天押給了一個不會兌現的明天。", "我們以為幸福是一個終點，到了就可以停下來；其實如果你的成功模型本身沒有終點，休息就永遠不會到來。最深的翻轉是：更穩定的幸福，不是沒有問題，而是即使問題出現，你仍然有更新自己的能力。幸福不在路的盡頭，它在你走路的方式裡。", "今天，把你心裡那句「等我……就會幸福」寫下來，然後問自己三個問題：這個預測準嗎？如果它沒有發生，我還能幸福嗎？現在就能做的一小步是什麼？第一次，你會發現自己的預測好脆弱；第二次，你開始把一點幸福從未來搬回現在；慢慢地，你不再等某個條件成立，而是讓每一天，都長出一點屬於自己的光。", "候車的人常常盯著遠方，以為車來了人生才開始；可是月台上的風、身邊的人、手上那杯熱茶，也都是旅程的一部分。願你不必再把幸福寄存在「以後」；願你修正了那些舊預測之後，終於看見：原來你等的那班車，一直停在你的腳下。"], "q": [["幸福不在路的盡頭，它在你走路的方式裡。", "Happiness isn't at the end of the road; it's in the way you walk."], ["把心裡那句「等我……就會幸福」寫下來，然後搬一點幸福回到今天。", "Write down your \"I'll be happy when…\" and bring a little of it back to today."]]}, {"page": "High Agency Algorithm", "t": "你不是不夠幸福，你只是一直在等幸福來找你", "tags": "#高主動性 #最小行動 #幸福是能力 #LifeOS", "s": ["每個星期一早上，她都對自己說：這週一定要改變。可是一週過去，她還是同樣的作息，同樣的抱怨，同樣在週日晚上感到一陣空虛。她讀了很多關於幸福的文章，也很清楚自己需要運動、需要朋友、需要做喜歡的事。她只是一直在等：等心情好一點，等時間多一點，等某個人來拉她一把。", "如果我們都知道什麼能讓自己變好，為什麼還是遲遲沒有動？如果幸福是運氣，為什麼有些人在很普通的環境裡，也能把日子過得很有光？我們是在等待機會，還是在用「再等等」保護自己，免於嘗試之後失敗的風險？", "被動的人把幸福當成一種會降臨的東西，主動的人把幸福當成一種可以被生成的東西。高主動性不是逞強，也不是一個人扛下所有事，而是相信自己對生活至少擁有一部分的影響力，並且願意從那一部分開始動手。你不必控制全部，你只需要先掌握下一步。", "被動說：「等我準備好了再開始。」主動說：「先開始，在路上準備。」被動說：「環境不好，我也沒辦法。」主動說：「在這個環境裡，我能改變的是什麼？」被動等待別人給答案，主動提出自己的實驗；被動把失敗當成證明，主動把失敗當成下一次的資料。", "先看見：我現在卡在哪裡？再拆解：它屬於身體、想法、情緒、關係，還是意義？接著選一個最小行動：小到今天就做得到；然後去做，觀察結果；最後根據回饋，更新下一步。看見、拆解、行動、回饋、更新，一圈一圈地轉，生活就一點一點地轉動起來。", "我們以為要先有動力才會行動，其實很多時候，是行動之後才有了動力。心情不會在沙發上自己好起來，它常常是在你出門走了十分鐘之後，才悄悄跟上來。最深的翻轉是：你不必等到相信自己，才開始行動；你是在一次次小小的行動裡，慢慢學會相信自己。", "今天，只做一個五分鐘就能完成的行動：傳一則訊息給想念的人、出門走一圈、把桌面清乾淨、寫下明天最想做的一件事。第一天，你會覺得這太小了；第七天，你開始期待那五分鐘；第一個月，五分鐘變成了半小時；三個月後，你回頭看，發現自己已經不是那個一直在等的人了。", "種子不會等到春天保證一切順利，才決定發芽；它只是在泥土裡，往有光的方向，伸出第一根細細的芽。願你也敢伸出那一根芽；願你不再把幸福交給運氣和別人；願你在某一天明白，原來你一直都是那個，能讓自己的生命再長出一點光的人。"], "q": [["你不必等到相信自己，才開始行動。", "You don't have to believe in yourself before you begin."], ["今天只做一個五分鐘的行動，讓心情在路上追上你。", "Take one five-minute action today, and let your mood catch up on the way."]]}, {"page": "幸福公式與進化階層", "t": "幸福不是加法，是乘法：只要一項是零，全部都是零", "tags": "#幸福公式 #幸福效能 #恢復能力 #LifeOS", "s": ["他是公司最年輕的主管，收入是同學的三倍，房子、車子都有了。可是他已經半年沒有好好睡過一覺，和太太說話的時間一天不到十分鐘，孩子的學校活動一次都沒去過。年終聚餐時，大家舉杯祝他前途無量，他笑著喝下那杯酒，回家的路上卻在車裡哭了出來。他在每一項成就上都拿了高分，人生的總分，卻好像是零。", "如果幸福是各種好東西加在一起，為什麼擁有很多的人，還是會覺得一無所有？如果多賺一點、多做一點就能補回來，為什麼有些失去，再多的成功也換不回？我們一直在努力加分，可是，有沒有可能，我們早就在某一項上，把自己乘成了零？", "幸福比較像一道乘法：健康、自主、高品質的關係、意義、成長，以及恢復的能力，彼此相乘。任何一項接近零，其他項再高，結果也會被拖下來。還有另一道公式：幸福效能，等於生命價值的輸出，除以不必要的生命耗損。真正的幸福，不只是多，而是不浪費。", "加法思維說：「再多賺一點，就能補回失去的。」乘法思維說：「先把那個接近零的地方救起來。」一個不斷增加輸出，一個開始減少耗損；一個用成就掩蓋疲憊，一個把恢復能力當成一項重要的資產；一個讓人生越來越滿，一個讓人生越來越穩。", "睡眠被犧牲了，健康就往零靠近；什麼都由別人決定，自主就往零靠近；身邊只剩應酬，關係就往零靠近；每天只是在交差，意義就往零靠近；好多年沒學新東西，成長就往零靠近；跌倒後總要很久才站得起來，恢復能力就往零靠近。你的零，在哪裡？", "我們以為幸福最高的境界，是再也沒有痛苦；其實幸福最高階的進化，是預測越來越準，不再被舊的想法綁架，即使世界持續變動，你仍然擁有調節、連結、選擇、創造與更新自己的能力。最深的翻轉是：幸福不是一個狀態，而是一種能在任何狀態下，重新找回自己的能力。", "這週，把那六項各打一個分數，找出最低的那一項，先不要加任何新的東西，只問自己：有什麼不必要的耗損，可以先拿掉？也許是一個每週都讓你心累的聚會，也許是睡前那兩個小時的滑手機。拿掉一項耗損，你會多出一點力氣；把力氣放回最低的那一項，你的總分就開始翻倍；一年後，你不一定擁有更多，卻一定活得更完整。", "一串燈泡，只要有一顆斷了，整串都不會亮；把那一顆換上，整條路就亮了起來。願你別再急著替人生加上更多的燈；願你先找到那顆熄掉的燈泡，溫柔地把它換上；願你從此明白，你值得的，不只是成功，而是一個完整發光的人生。"], "q": [["你值得的，不只是成功，而是一個完整發光的人生。", "You deserve more than success; you deserve a whole life that shines."], ["先拿掉一項不必要的耗損，再把力氣放回最低的那一項。", "Remove one needless drain first, then give that energy to what's lowest."]]}];
+var cur=0,hide=false;
+function g(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var QL=[['心靈雞湯｜Soul Soup',''],['激勵｜Motivation','act']];
+function qtext(p){return p.q?'\n\n'+p.q.map(function(x,k){return '【'+QL[k][0]+'】\n'+x[0]+'\n'+x[1]}).join('\n\n'):''}
+function qhtml(p){return p.q?'<div class="lfb-qs">'+p.q.map(function(x,k){return '<div class="lfb-q '+QL[k][1]+'"><small>'+QL[k][0]+'</small><b>'+esc(x[0])+'</b><i lang="en">'+esc(x[1])+'</i></div>'}).join('')+'</div>':''}
+function text(p){return '【'+p.t+'】\n\n'+p.s.join('\n\n')+qtext(p)+'\n\n'+p.tags}
+function list(){
+  var q=g('lfbQ').value.trim().toLowerCase();
+  g('lfbList').innerHTML=P.map(function(p,i){
+    if(q&&(p.page+' '+text(p)).toLowerCase().indexOf(q)<0)return '';
+    return '<button type="button" data-i="'+i+'" class="'+(i===cur?'cur':'')+'"><small>第 '+(i+1)+' 頁｜'+esc(p.page)+'</small>'+esc(p.t)+'</button>';
+  }).join('')||'<p style="padding:8px;font-size:14px">沒有符合的圖文</p>';
+}
+function show(i){
+  cur=i;var p=P[i];
+  g('lfbPost').innerHTML='<div class="lfb-eye">第 '+(i+1)+' / '+P.length+' 頁｜'+esc(p.page)+'</div><h2>'+esc(p.t)+'</h2><div class="lfb-meta">約 '+p.s.join('').replace(/\s/g,'').length+' 字 · 八種手法 · 文中情境為示例</div><div id="lfbBody" class="'+(hide?'notag':'')+'">'+p.s.map(function(x,k){return '<div class="lfb-part"><span class="lfb-tag">'+TAG[k]+'</span><p>'+esc(x)+'</p></div>'}).join('')+'</div>'+qhtml(p)+'<div class="lfb-tags">'+esc(p.tags)+'</div><div class="lfb-act"><button type="button" class="pri" id="lfbCopy">複製貼文</button><button type="button" id="lfbHide">'+(hide?'顯示':'隱藏')+'手法標籤</button><span class="lfb-st" id="lfbSt" role="status"></span></div>';
+  g('lfbPost').scrollTop=0;list();
+}
+function copy(){
+  var t=text(P[cur]),st=g('lfbSt');
+  function fall(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();st.textContent=ok?'已複製，可直接貼到臉書。':'無法自動複製，請手動選取內文。'}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){st.textContent='已複製，可直接貼到臉書。'},fall)}else fall();
+}
+g('lfbOpen').onclick=function(){g('lfb').classList.add('on');show(cur);g('lfbQ').focus()};
+g('lfbClose').onclick=function(){g('lfb').classList.remove('on');g('lfbOpen').focus()};
+g('lfb').addEventListener('click',function(e){
+  if(e.target===g('lfb'))g('lfbClose').onclick();
+  var b=e.target.closest&&e.target.closest('[data-i]');if(b)show(+b.getAttribute('data-i'));
+  if(e.target.id==='lfbCopy')copy();
+  if(e.target.id==='lfbHide'){hide=!hide;show(cur)}
+});
+g('lfbQ').addEventListener('input',list);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&g('lfb').classList.contains('on'))g('lfbClose').onclick()});
+})();
+</script>
 </body>
 </html>
